@@ -113,7 +113,7 @@ export default function SpellingPractice({ list, onBack, studentSessionToken, in
       <div className="spelling-progress-summary"><strong>Word progress</strong><span>{words.filter(w => (stats[w.id]?.attempts || 0) > 0).length} of {words.length} words practised</span></div>
       <div className="spelling-word-bank-grid">
         {words.map(word => { const s=stats[word.id] || {attempts:0,correct:0,incorrect:0,last_is_correct:null}; const allCorrect=s.attempts>0 && s.correct===s.attempts; const red=s.attempts>0 && s.incorrect/s.attempts>0.5 && s.last_is_correct===false; const orange=s.attempts>0 && s.correct/s.attempts>0.49 && s.last_is_correct===true; const tileStatus=allCorrect?'is-learned':red?'has-mistake':orange?'is-improving':''; return <div className={`spelling-word-bank-tile ${tileStatus}`} key={word.id}>
-          <strong>{learned && <span className="spelling-word-check">✓ </span>}{word.word}</strong>
+          <strong>{allCorrect && <span className="spelling-word-check">✓ </span>}{word.word}</strong>
           {s.attempts>0 && <small>Mistakes: {s.incorrect}</small>}
           {s.attempts>0 && <small>Attempts: {s.attempts}</small>}
         </div> })}
