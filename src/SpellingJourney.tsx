@@ -81,13 +81,26 @@ export default function SpellingJourney({ studentSessionToken }: Props) {
       }, {})
 
       if (active) {
-        setLists((curriculum || []).map((list: SpellingList, index: number) => ({
-          ...list,
-          available_words: counts[list.id] || 0,
-          practiced_words: Number(wordProgress[list.id]?.practiced || 0),
-          mastered_words: Number(wordProgress[list.id]?.mastered || 0),
-          progress: progressByList.get(list.id) || (index === 0 ? { list_id: list.id, attempts_count: 0, best_score: 0, is_unlocked: true, is_passed: false, passed_at: null } : undefined),
-        })))
+        const orderedLists = curriculum || []
+        setLists(orderedLists.map((list: SpellingList, index: number) => {
+          const savedProgress = progressByList.get(list.id)
+          const previousList = index > 0 ? orderedLists[index - 1] : null
+          const previousPassed = previousList
+            ? Boolean(progressByList.get(previousList.id)?.is_passed)
+            : false
+          // Derive the next unlock from the previous list's saved pass result.
+          // This repairs older/missing is_unlocked rows without changing stored scores.
+          const isUnlocked = index === 0 || Boolean(savedProgress?.is_unlocked) || previousPassed
+          return {
+            ...list,
+            available_words: counts[list.id] || 0,
+            practiced_words: Number(wordProgress[list.id]?.practiced || 0),
+            mastered_words: Number(wordProgress[list.id]?.mastered || 0),
+            progress: savedProgress
+              ? { ...savedProgress, is_unlocked: isUnlocked }
+              : { list_id: list.id, attempts_count: 0, best_score: 0, is_unlocked: isUnlocked, is_passed: false, passed_at: null },
+          }
+        }))
         setLoading(false)
       }
     }
