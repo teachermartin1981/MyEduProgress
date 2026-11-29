@@ -21,6 +21,22 @@ type ListStatus = SpellingList & { available_words: number; practiced_words: num
 
 type Props = { studentSessionToken?: string }
 
+// Short student-facing labels; detailed curriculum metadata remains available for teachers.
+function studentListTitle(list: SpellingList) {
+  if (list.grade_label === 'Lower Elementary') return [
+    'Everyday Words & Phonics', 'Vowel Teams & Longer Words',
+    'Consonant Clusters', 'Advanced Spelling Patterns',
+  ][list.list_number - 1] || 'Spelling Practice'
+  return list.title
+}
+function studentSkillFocus(list: SpellingList) {
+  if (list.grade_label === 'Lower Elementary') return [
+    'Everyday words and basic spelling patterns', 'Vowel teams and longer words',
+    'Consonant clusters and oo sounds', 'Advanced clusters and useful words',
+  ][list.list_number - 1] || 'Build spelling skills'
+  return list.skill_focus
+}
+
 export default function SpellingJourney({ studentSessionToken }: Props) {
   const [lists, setLists] = useState<ListStatus[]>([])
   const [loading, setLoading] = useState(true)
@@ -104,9 +120,9 @@ export default function SpellingJourney({ studentSessionToken }: Props) {
             const status = passed ? 'Passed' : unlocked ? 'Active' : 'Locked'
             return <article className={`spelling-list-card spelling-list-card-mini ${passed ? 'is-passed' : unlocked ? 'is-active' : 'is-locked'}`} key={list.id}>
               <div className="spelling-mini-top"><div><b>{list.grade_label}</b><span>List {list.list_number}</span></div><span className={`spelling-status-pill ${passed ? "status-passed" : unlocked ? "status-active" : "status-locked"}`}>{status}</span></div>
-              <strong title={list.title}>{list.title}</strong>
+              <strong title={studentListTitle(list)}>{studentListTitle(list)}</strong>
               {list.cefr_reference && <div className="spelling-mastery-label"><span>CEFR: {list.cefr_reference}</span></div>}
-              {list.skill_focus && <p className="spelling-journey-note">{list.skill_focus}</p>}
+              {studentSkillFocus(list) && <p className="spelling-journey-note">{studentSkillFocus(list)}</p>}
               <div className="spelling-mastery-label"><span>{practiced}/{target} practised · {mastered} mastered</span></div>
               <div className="spelling-mastery-track spelling-dual-track"><span className="spelling-practised-fill" style={{width:(target ? practiced/target*100 : 0)+'%'}}/><span className="spelling-mastered-fill" style={{width:(target ? mastered/target*100 : 0)+'%'}}/></div>
               <div className="spelling-card-actions spelling-card-actions-three">
