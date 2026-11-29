@@ -25,7 +25,7 @@ type Props = { studentSessionToken?: string }
 function studentListTitle(list: SpellingList) {
   if (list.grade_label === 'Lower Elementary') return [
     'Everyday Words & Phonics', 'Vowel Teams & Longer Words',
-    'Consonant Clusters', 'Advanced Spelling Patterns',
+    'Consonant Clusters', 'Clusters & Useful Words',
   ][list.list_number - 1] || 'Spelling Practice'
   return list.title
 }
