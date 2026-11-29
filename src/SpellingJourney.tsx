@@ -103,7 +103,7 @@ export default function SpellingJourney({ studentSessionToken }: Props) {
             const ready = list.available_words >= 25
             const status = passed ? 'Passed' : unlocked ? 'Active' : 'Locked'
             return <article className={`spelling-list-card spelling-list-card-mini ${passed ? 'is-passed' : unlocked ? 'is-active' : 'is-locked'}`} key={list.id}>
-              <div className="spelling-mini-top"><div><b>Foundation</b><span>List {list.list_number}</span></div><span className={`spelling-status-pill ${passed ? "status-passed" : unlocked ? "status-active" : "status-locked"}`}>{status}</span></div>
+              <div className="spelling-mini-top"><div><b>{list.grade_label}</b><span>List {list.list_number}</span></div><span className={`spelling-status-pill ${passed ? "status-passed" : unlocked ? "status-active" : "status-locked"}`}>{status}</span></div>
               <strong title={list.title}>{list.title}</strong>
               {list.cefr_reference && <div className="spelling-mastery-label"><span>CEFR: {list.cefr_reference}</span></div>}
               {list.skill_focus && <p className="spelling-journey-note">{list.skill_focus}</p>}
