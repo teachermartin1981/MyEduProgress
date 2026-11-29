@@ -54,3 +54,13 @@
     font-size: 8px;
   }
 }
+
+/* Keep student-facing curriculum descriptions concise on journey cards. */
+.spelling-journey-panel .spelling-list-card-mini .spelling-journey-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.4;
+  min-height: 2.8em;
+}
