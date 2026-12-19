@@ -1,0 +1,12 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from './lib/supabase'
+import { Calculator, RefreshCw } from 'lucide-react'
+
+type MathsRow = { student_id: string; student_number: string; display_name: string; class_name: string; completed_lessons: number[]; best_score: number; attempt_count: number; last_score: number | null; last_level: string | null; last_attempt_at: string | null }
+
+export default function MathsReports({ workspaceId }: { workspaceId: string }) {
+ const [rows,setRows]=useState<MathsRow[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('')
+ const load=useCallback(async()=>{setLoading(true);setError('');const {data,error:invokeError}=await supabase.functions.invoke('workspace-academics',{body:{action:'list_maths_progress',workspace_id:workspaceId}});if(invokeError||data?.error)setError(data?.error||invokeError.message||'Could not load maths progress.');else setRows(data.progress||[]);setLoading(false)},[workspaceId])
+ useEffect(()=>{void load()},[load])
+ return <section className="maths-reports-panel"><div className="activity-heading"><div><div className="student-kicker">MATHEMATICS · FRACTION MASTERY</div><h2>Student Maths Progress</h2><p>Lesson completion and practice scores saved to Supabase.</p></div><button className="management-refresh" onClick={()=>void load()} title="Refresh maths progress"><RefreshCw size={16}/></button></div>{error&&<div className="management-notice error">{error}</div>}{loading?<div className="activity-empty">Loading maths progress…</div>:rows.length===0?<div className="activity-empty"><Calculator size={25}/><b>No Fraction Mastery results yet</b><span>Student progress will appear here after learners complete lessons or challenge sets.</span></div>:<div className="activity-list">{rows.map(row=><article className="activity-card" key={row.student_id}><div className="activity-card-icon"><Calculator size={20}/></div><div className="activity-card-content"><div className="activity-card-title"><h4>{row.display_name||row.student_number}</h4><span className="activity-status published">{row.best_score}% best</span></div><div className="activity-meta"><span>ID: {row.student_number}</span><span>{row.class_name||'Class not set'}</span><span>{row.completed_lessons.length}/8 lessons</span><span>{row.attempt_count} practice sets</span></div><p>{row.last_score===null?'No practice set completed yet.':'Latest score: '+row.last_score+'% · '+(row.last_level||'Mixed')+' level'}</p></div></article>)}</div>}</section>
+}
