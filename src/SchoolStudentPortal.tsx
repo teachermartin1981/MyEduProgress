@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { BookOpenCheck, LogOut, GraduationCap, SpellCheck, BookOpen, PenLine, Headphones, Languages, ClipboardList, Trophy, ChevronRight, ArrowLeft, Clock3, BarChart3 } from 'lucide-react'
+import { BookOpenCheck, LogOut, GraduationCap, SpellCheck, BookOpen, PenLine, Headphones, Languages, ClipboardList, Trophy, ChevronRight, ArrowLeft, Clock3, BarChart3, Calculator } from 'lucide-react'
 import SpellingJourney from './SpellingJourney'
+import MathsPractice from './MathsPractice'
 
 type Student = { id: string; student_number: string; display_name: string; workspace_id: string; workspace_name: string; class_id?: string | null; class_name?: string | null }
 type Props = { student: Student; sessionToken: string; onSignOut: () => void }
-type Section = 'home' | 'spelling' | 'reading' | 'writing' | 'listening' | 'grammar'
+type Section = 'home' | 'spelling' | 'maths' | 'reading' | 'writing' | 'listening' | 'grammar'
 
 const journeys = [
  {id:'spelling' as const,title:'Spelling',subtitle:'Build accuracy and confidence',icon:SpellCheck,tone:'spelling',status:'Available'},
+ {id:'maths' as const,title:'Mathematics',subtitle:'Fraction Mastery · M1–M2 entrance preparation',icon:Calculator,tone:'maths',status:'Available'},
  {id:'reading' as const,title:'Reading',subtitle:'Understand texts and find meaning',icon:BookOpen,tone:'reading',status:'Coming soon'},
  {id:'writing' as const,title:'Writing',subtitle:'Develop ideas and express yourself',icon:PenLine,tone:'writing',status:'Coming soon'},
  {id:'listening' as const,title:'Listening',subtitle:'Train your ears and understanding',icon:Headphones,tone:'listening',status:'Coming soon'},
@@ -38,7 +40,7 @@ export default function SchoolStudentPortal({student,sessionToken,onSignOut}:Pro
     <div className="student-skill-progress-note">Each skill is measured separately. Your overall CEFR profile will become clearer as you complete more assessments.</div>
    </section>
    <section className="student-home-section"><div className="student-home-section-heading"><div><h2>My Learning</h2><p>Choose a subject to continue learning.</p></div></div>
-    <div className="student-learning-grid">{journeys.map(item=>{const Icon=item.icon;return <button key={item.id} className="student-learning-card" onClick={()=>item.id==='spelling'?setSection('spelling'):setNotice(item.title+' activities are being prepared and will appear here soon.')}><span className={'student-learning-icon '+item.tone}><Icon size={23}/></span><span className="student-learning-copy"><strong>{item.title}</strong><small>{item.subtitle}</small><em>{item.status}</em></span><ChevronRight size={19} className="student-learning-arrow"/></button>})}</div>
+    <div className="student-learning-grid">{journeys.map(item=>{const Icon=item.icon;return <button key={item.id} className="student-learning-card" onClick={()=>['spelling','maths'].includes(item.id)?setSection(item.id):setNotice(item.title+' activities are being prepared and will appear here soon.')}><span className={'student-learning-icon '+item.tone}><Icon size={23}/></span><span className="student-learning-copy"><strong>{item.title}</strong><small>{item.subtitle}</small><em>{item.status}</em></span><ChevronRight size={19} className="student-learning-arrow"/></button>})}</div>
     {notice&&<div className="student-coming-notice">{notice}<button onClick={()=>setNotice('')}>Dismiss</button></div>}
    </section>
    <section className="student-overview-grid">
@@ -47,7 +49,7 @@ export default function SchoolStudentPortal({student,sessionToken,onSignOut}:Pro
    </section>
    <section className="student-overall-card"><div><span className="student-card-kicker">YOUR PROGRESS</span><h2>Overall Learning Progress</h2><p>Your progress across all five learning areas will build up as you complete activities and assessments.</p></div><div className="student-progress-placeholder"><Trophy size={23}/><strong>Ready for your first challenge?</strong><span>Start with Spelling and keep building your skills.</span><button onClick={()=>setSection('spelling')}>Open Spelling <ChevronRight size={15}/></button></div></section>
    <p className="student-dashboard-footnote">Your results are personal to you. Keep practising, complete your assignments, and watch your progress grow.</p>
-  </>:<div className="student-journey-page"><button className="student-journey-back" onClick={()=>setSection('home')}><ArrowLeft size={16}/> Back to dashboard</button><div className="student-journey-page-heading"><div className="student-learning-icon spelling"><SpellCheck size={25}/></div><div><span className="student-card-kicker">SELF-PACED MASTERY</span><h1>{activeJourney?.title} Journey</h1><p>{activeJourney?.subtitle}</p></div></div><SpellingJourney studentSessionToken={sessionToken}/></div>}
+  </>:<div className="student-journey-page"><button className="student-journey-back" onClick={()=>setSection('home')}><ArrowLeft size={16}/> Back to dashboard</button><div className="student-journey-page-heading"><div className={'student-learning-icon '+(activeJourney?.tone||'spelling')}>{activeJourney?.icon ? <activeJourney.icon size={25}/> : <SpellCheck size={25}/>}</div><div><span className="student-card-kicker">SELF-PACED MASTERY</span><h1>{activeJourney?.title} Journey</h1><p>{activeJourney?.subtitle}</p></div></div>{section==='spelling'?<SpellingJourney studentSessionToken={sessionToken}/>:section==='maths'?<MathsPractice sessionToken={sessionToken}/>:null}</div>}
   </main>
  </div>
 }
